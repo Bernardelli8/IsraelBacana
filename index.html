@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador e Verificador de Senhas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #38bdf8;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 2px solid #334155;
+            background-color: #0f172a;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #38bdf8;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            background-color: #0ea5e9;
+        }
+
+        /* Indicador de Força */
+        .strength-meter {
+            height: 8px;
+            background-color: #334155;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background-color 0.3s;
+        }
+
+        .strength-text {
+            font-size: 14px;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        /* Cores da Força */
+        .vazia { width: 0%; }
+        .fraca { width: 33%; background-color: #ef4444; }
+        .media { width: 66%; background-color: #eab308; }
+        .forte { width: 100%; background-color: #22c55e; }
+        
+        .text-fraca { color: #ef4444; }
+        .text-media { color: #eab308; }
+        .text-forte { color: #22c55e; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Cadeado Digital</h1>
+        
+        <div class="input-group">
+            <label for="password">Sua Senha</label>
+            <input type="text" id="password" placeholder="Digite ou gere uma senha..." autocomplete="off">
+        </div>
+
+        <div class="strength-meter">
+            <div id="strength-bar" class="strength-bar"></div>
+        </div>
+        <div id="strength-text" class="strength-text"></div>
+
+        <button class="btn" id="generate-btn" style="margin-top: 15px;">Gerar Senha Forte</button>
+    </div>
+
+    <script>
+        const passwordInput = document.getElementById('password');
+        const generateBtn = document.getElementById('generate-btn');
+        const strengthBar = document.getElementById('strength-bar');
+        const strengthText = document.getElementById('strength-text');
+
+        // Função para gerar senha aleatória forte
+        function generatePassword() {
+            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-[{]};>:<,.?";
+            let password = "";
+            const length = 14; // Tamanho ideal para segurança
+
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * chars.length);
+                password += chars[randomIndex];
+            }
+
+            passwordInput.value = password;
+            checkStrength(password);
+        }
+
+        // Função para verificar a força da senha
+        function checkStrength(password) {
+            let score = 0;
+
+            if (password.length === 0) {
+                strengthBar.className = "strength-bar";
+                strengthText.textContent = "";
+                return;
+            }
+
+            // Critérios de avaliação
+            if (password.length >= 8) score++; 
+            if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+            if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
+
+            // Aplicação visual dos resultados
+            if (score <= 1) {
+                strengthBar.className = "strength-bar fraca";
+                strengthText.textContent = "Fraca ❌";
+                strengthText.className = "strength-text text-fraca";
+            } else if (score === 2) {
+                strengthBar.className = "strength-bar media";
+                strengthText.textContent = "Média ⚠️";
+                strengthText.className = "strength-text text-media";
+            } else if (score === 3) {
+                strengthBar.className = "strength-bar forte";
+                strengthText.textContent = "Forte 💪";
+                strengthText.className = "strength-text text-forte";
+            }
+        }
+
+        // Eventos
+        generateBtn.addEventListener('click', generatePassword);
+        passwordInput.addEventListener('input', (e) => checkStrength(e.target.value));
+    </script>
+
+</body>
+</html>
